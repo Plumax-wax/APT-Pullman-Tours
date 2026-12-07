@@ -3,475 +3,665 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Política de seguridad: permite los scripts de Bootstrap, las conexiones a Render (backend) y a Open-Meteo (clima) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 https://apt-pullman-tours.onrender.com https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-    <title>Sistema Web APT | Práctica 7</title>
-    <meta name="description" content="Autobuses Pullman Tours - Cotiza y reserva tu próximo viaje.">
+    <meta name="description" content="Autobuses Pullman Tours — Reserva tu viaje a Valle de Bravo, Taxco, Puebla, Acapulco y más. Sistema APT.">
+    <meta name="theme-color" content="#0d6efd">
+    <title>APT | Autobuses Pullman Tours</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="estilosP7.css">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- ✅ JsBarcode ANTES de scripts3.js: imprescindible para el PDF -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+    <!-- Hoja de estilos propia -->
+    <link rel="stylesheet" href="estilos.css">
+
+    <!-- ✨ Animaciones extra -->
+    <style>
+        /* --- Reveal al hacer scroll --- */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- Tarjetas de destino --- */
+        .tarjeta-viaje-premium {
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+            border: 2px solid transparent;
+            overflow: hidden;
+        }
+        .tarjeta-viaje-premium:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 10px 24px rgba(13,110,253,.25);
+        }
+        .tarjeta-viaje-premium img {
+            transition: transform .4s ease;
+        }
+        .tarjeta-viaje-premium:hover img {
+            transform: scale(1.08);
+        }
+        .tarjeta-viaje-premium.seleccionada {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+        }
+        .tarjeta-viaje-premium.seleccionada::after {
+            content: "✓ Seleccionado";
+            position: absolute;
+            top: 8px; right: 8px;
+            background: #0d6efd; color: #fff;
+            font-size: .75rem; padding: 2px 8px; border-radius: 999px;
+            animation: popCheck .35s ease;
+        }
+        @keyframes popCheck {
+            0%   { transform: scale(0); opacity: 0; }
+            70%  { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Carrusel --- */
+        .carousel-item { transition: transform .6s ease-in-out; }
+        .carousel-inner img { filter: brightness(.92); transition: filter .4s ease; }
+        .carousel-item.active .carousel-inner img { filter: brightness(1); }
+
+        /* --- Botones con pulso --- */
+        .btn-pulso { animation: pulseBtn .5s ease; }
+        @keyframes pulseBtn {
+            0%   { box-shadow: 0 0 0 0 rgba(13,110,253,.55); }
+            70%  { box-shadow: 0 0 0 12px rgba(13,110,253,0); }
+            100% { box-shadow: 0 0 0 0 rgba(13,110,253,0); }
+        }
+
+        /* --- Total del resumen --- */
+        .resumen-total.destello { animation: destello .4s ease; }
+        @keyframes destello {
+            0%   { background: #fff3cd; }
+            100% { background: transparent; }
+        }
+
+        /* --- Flecha --- */
+        .flecha-flujo {
+            display: block; text-align: center;
+            font-size: 1.8rem; color: #0d6efd;
+            animation: bounce 1.6s infinite;
+            text-decoration: none;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(8px); }
+        }
+
+        /* --- Eslogan shimmer --- */
+        .shimmer {
+            background: linear-gradient(90deg, #0d6efd 0%, #6ea8fe 40%, #0d6efd 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 2.5s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: 200% center; } }
+
+        /* --- Acompañantes --- */
+        .fila-acompanante {
+            display: grid; grid-template-columns: 1fr 90px auto; gap: .5rem;
+            animation: slideIn .25s ease;
+        }
+        .fila-acompanante.saliendo { animation: slideOut .25s ease forwards; }
+        @keyframes slideIn  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideOut { to   { opacity: 0; transform: translateX(12px); } }
+
+        /* --- Modo oscuro --- */
+        body.modo-oscuro { background: #121212; color: #e9ecef; }
+        body.modo-oscuro .card,
+        body.modo-oscuro .bg-light,
+        body.modo-oscuro .table-light { background-color: #1e1e1e !important; color: #e9ecef; }
+        body.modo-oscuro .text-muted { color: #adb5bd !important; }
+    </style>
 </head>
-<body data-bs-spy="scroll" data-bs-target="#menuPrincipal" data-bs-offset="100" tabindex="0">
+<body>
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm" id="mainNav">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">APT Pullman Tours</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-label="Menú">
-                <span class="navbar-toggler-icon"></span>
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" aria-label="Inicio APT">
+            <img src="logo-apt.png" alt="Logo APT" height="36" class="d-inline-block align-text-top bg-white rounded p-1">
+            <span>APT Pullman Tours</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Alternar navegación">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="#carruselViajes">Destacados</a></li>
+                <li class="nav-item"><a class="nav-link" href="#seccionViajes">Destinos</a></li>
+                <li class="nav-item"><a class="nav-link" href="#titulo-cotizador">Cotizador</a></li>
+                <li class="nav-item"><a class="nav-link" href="#seccionPaquetes">Paquetes</a></li>
+                <li class="nav-item"><a class="nav-link" href="#seccionAdmin">Administración</a></li>
+            </ul>
+
+            <!-- Sesión -->
+            <div id="navSesion" class="d-flex gap-2">
+                <button class="btn btn-light btn-sm" type="button"
+                        data-bs-toggle="modal" data-bs-target="#modalLogin">
+                    Iniciar sesión
+                </button>
+            </div>
+            <div id="navUsuario" class="d-none align-items-center gap-2">
+                <span class="text-white small">👤 <span id="lblUsuario">—</span></span>
+                <button class="btn btn-outline-light btn-sm" type="button" id="btnNavCerrarSesion">
+                    Cerrar sesión
+                </button>
+            </div>
+
+            <!-- Botón modo oscuro -->
+            <button class="btn btn-outline-light btn-sm ms-lg-2" type="button" id="btnModo" aria-label="Cambiar tema">
+                <svg id="iconoTema" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                     fill="currentColor" aria-hidden="true">
+                    <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+                </svg>
             </button>
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="#titulo-destinos">Destinos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#titulo-paquete">Paquetes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#titulo-cotizador">Cotizar</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#admin-panel">Admin</a></li>
-                </ul>
-                <div class="d-flex align-items-center ms-lg-3 mt-2 mt-lg-0 gap-2">
-                    <div id="navSesion">
-                        <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalLogin">Iniciar sesión</button>
+        </div>
+    </div>
+</nav>
+
+<!-- ==================== HERO / CABECERA PRINCIPAL ==================== -->
+<header class="py-5 text-center bg-light border-bottom">
+    <div class="container py-4">
+        <!-- Logo central grande -->
+        <img src="logo-apt.png" alt="Autobuses Pullman Tours" class="img-fluid mb-4" style="max-height: 160px;">
+        
+        <!-- Título principal -->
+        <h1 class="display-5 fw-bold text-primary mb-3">Autobuses Pullman Tours</h1>
+        
+        <!-- Eslogan -->
+        <p class="lead text-muted fst-italic mb-4" id="eslogan" role="button" tabindex="0">
+            "Hacer de tu viaje, un placer"
+        </p>
+        
+        <!-- Botones -->
+        <div class="d-flex justify-content-center gap-3">
+            <a href="#seccionViajes" class="btn btn-primary btn-lg px-4 fw-bold">Ver viajes</a>
+            <a href="#" class="btn btn-outline-secondary btn-lg px-4" id="logoDescuento" title="Aplicar cupón de descuento">
+                🎁 Tengo un cupón
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="container my-5">
+
+    <!-- ============================================================
+         1) PRIMERO: CARRUSEL DE DESTACADOS
+         ============================================================ -->
+    <section class="bloque mb-5" id="carruselViajes" aria-label="Carrusel de viajes">
+        <h2 class="h4 mb-3">Destacados</h2>
+        <div id="carouselAPT" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active" data-destino="Valle de Bravo">
+                    <img src="valle.png" class="d-block w-100 rounded" alt="Valle de Bravo" style="height: 340px; object-fit: cover;">
+                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                        <h5>Valle de Bravo — Escapada natural</h5>
                     </div>
-                    <div id="navUsuario" class="d-none text-white align-items-center gap-2">
-                        <span class="small" id="lblUsuario"></span>
-                        <button type="button" id="btnNavCerrarSesion" class="btn btn-danger btn-sm">Salir</button>
+                </div>
+                <div class="carousel-item" data-destino="Taxco">
+                    <img src="taxco.png" class="d-block w-100 rounded" alt="Taxco" style="height: 340px; object-fit: cover;">
+                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                        <h5>Taxco — Pueblo mágico colonial</h5>
                     </div>
-                    <button id="btnModo" type="button" class="btn btn-outline-light btn-sm rounded-circle btn-modo-nav" aria-label="Cambiar tema">
-                        <svg id="iconoTema" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
-                        </svg>
-                    </button>
+                </div>
+                <div class="carousel-item" data-destino="Puebla">
+                    <img src="puebla.png" class="d-block w-100 rounded" alt="Puebla" style="height: 340px; object-fit: cover;">
+                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                        <h5>Puebla — Capital gastronómica</h5>
+                    </div>
+                </div>
+                <div class="carousel-item" data-destino="Acapulco">
+                    <img src="acapulco.png" class="d-block w-100 rounded" alt="Acapulco" style="height: 340px; object-fit: cover;">
+                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                        <h5>Acapulco — Paraíso playero</h5>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselAPT" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselAPT" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
+        </div>
+        <button class="btn btn-outline-primary mt-3" id="btnCarruselMovil" type="button">
+            Reservar este destino
+        </button>
+    </section>
+
+    <!-- ============================================================
+         2) SEGUNDO: BUSCADOR Y TARJETAS DE DESTINOS
+         ============================================================ -->
+    <section class="bloque mb-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <label for="buscadorDestinos" class="form-label fw-semibold">Buscar destino</label>
+                <input type="text" id="buscadorDestinos" class="form-control form-control-lg"
+                       placeholder="Ej. Valle de Bravo, Puebla…" autocomplete="off">
+                <div id="resultadoBusqueda" class="mt-2 text-center small text-muted"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bloque mb-5" id="seccionViajes" aria-labelledby="tituloDestinos">
+        <h2 id="tituloDestinos" class="h4 mb-3">Elige tu destino</h2>
+        <p class="text-muted">Haz clic en una tarjeta para seleccionarla y bajar al cotizador.</p>
+        <div id="contenedorTarjetas" class="row g-3"></div>
+    </section>
+
+    <!-- Flecha que invita a bajar al cotizador -->
+    <a href="#titulo-cotizador" class="flecha-flujo mb-4" aria-label="Bajar al cotizador">⬇</a>
+
+    <!-- ==================== PAQUETES ==================== -->
+    <section class="bloque mb-5" id="seccionPaquetes" aria-labelledby="tituloPaquetes">
+        <h2 id="tituloPaquetes" class="h4 mb-3">Paquetes todo incluido</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100 tarjeta-paquete">
+                    <img src="tarahumara.png" class="card-img-top" alt="Sierra Tarahumara"
+                         style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">Sierra Tarahumara</h5>
+                        <p class="card-text text-muted small">Aventura en la sierra con todo incluido.</p>
+                        <p class="fw-bold text-success">Desde $16,000 MXN</p>
+                        <button class="btn btn-primary btn-reservar-paquete" data-paquete="Sierra Tarahumara">
+                            Reservar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100 tarjeta-paquete">
+                    <img src="Machupichu.png" class="card-img-top" alt="Machu Picchu"
+                         style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">Machu Picchu</h5>
+                        <p class="card-text text-muted small">La experiencia de tu vida en Perú.</p>
+                        <p class="fw-bold text-success">Desde $34,000 MXN</p>
+                        <button class="btn btn-primary btn-reservar-paquete" data-paquete="Machu Picchu">
+                            Reservar
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </nav>
+    </section>
 
-    <main class="container my-4 my-lg-5">
-        <div class="caja p-4 p-lg-5 rounded-4">
-
-            <!-- BLOQUE 1: ENCABEZADO -->
-            <header class="bloque bloque-logo text-center reveal">
-                <img src="logo-apt.png" alt="Logo APT" width="160" class="logo" id="logoDescuento" style="cursor: pointer;" title="¡Haz clic para reclamar tu cupón!">
-                <h1>Autobuses Pullman Tours</h1>
-                <p class="eslogan" id="eslogan" role="button" tabindex="0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Haz clic para destacar">"Hacer de tu viaje, un placer"</p>
-            </header>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 2: CARRUSEL -->
-            <section class="bloque reveal" id="titulo-destinos" aria-labelledby="titulo-carrusel">
-                <h2 id="titulo-carrusel">Descubre nuestros destinos</h2>
-                <div id="carruselViajes" class="carousel slide carrusel-animado shadow-sm rounded-3 overflow-hidden" data-bs-ride="carousel" data-bs-interval="5000">
-                    <div class="carousel-indicators">
-                        <button type="button" data-bs-target="#carruselViajes" data-bs-slide-to="0" class="active" aria-label="Valle de Bravo"></button>
-                        <button type="button" data-bs-target="#carruselViajes" data-bs-slide-to="1" aria-label="Taxco"></button>
-                        <button type="button" data-bs-target="#carruselViajes" data-bs-slide-to="2" aria-label="Puebla"></button>
-                        <button type="button" data-bs-target="#carruselViajes" data-bs-slide-to="3" aria-label="Acapulco"></button>
-                    </div>
-                    <div class="carousel-inner">
-                        <div class="carousel-item active" data-destino="Valle de Bravo">
-                            <img src="valle.png" class="d-block w-100 img-carrusel" alt="Valle de Bravo" style="height: 400px; object-fit: cover;">
-                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded"><h5>Valle de Bravo</h5><p>Escapada natural de 2 días / 1 noche.</p></div>
-                        </div>
-                        <div class="carousel-item" data-destino="Taxco">
-                            <img src="taxco.png" class="d-block w-100 img-carrusel" alt="Taxco" style="height: 400px; object-fit: cover;">
-                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded"><h5>Taxco</h5><p>Pueblo mágico y platería inigualable.</p></div>
-                        </div>
-                        <div class="carousel-item" data-destino="Puebla">
-                            <img src="puebla.png" class="d-block w-100 img-carrusel" alt="Puebla" style="height: 400px; object-fit: cover;">
-                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded"><h5>Puebla</h5><p>Capital gastronómica y cultural.</p></div>
-                        </div>
-                        <div class="carousel-item" data-destino="Acapulco">
-                            <img src="acapulco.png" class="d-block w-100 img-carrusel" alt="Acapulco" style="height: 400px; object-fit: cover;">
-                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded"><h5>Acapulco</h5><p>Sol, playa y la magia de La Quebrada.</p></div>
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carruselViajes" data-bs-slide="prev" aria-label="Anterior"><span class="carousel-control-prev-icon"></span></button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carruselViajes" data-bs-slide="next" aria-label="Siguiente"><span class="carousel-control-next-icon"></span></button>
-                </div>
-                <div class="text-center mt-3">
-                    <button type="button" id="btnCarruselMovil" class="btn btn-primary w-100 d-md-none">Seleccionar destino actual</button>
-                </div>
-            </section>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 3: TARJETAS CON BUSCADOR -->
-            <section class="bloque reveal" aria-labelledby="titulo-destinos-lista">
-                <h2 id="titulo-destinos-lista">Elige tu próximo viaje</h2>
-                <div class="row mb-4">
-                    <div class="col-md-8 mx-auto">
-                        <label for="buscadorDestinos" class="form-label text-center w-100 fw-bold">¿A dónde quieres viajar?</label>
-                        <input type="text" id="buscadorDestinos" class="form-control form-control-lg text-center" placeholder="Busca un destino (ej. Puebla)..." maxlength="40" autocomplete="off">
-                        <div id="resultadoBusqueda" class="mt-2 text-center small"></div>
-                    </div>
-                </div>
-                <div class="row g-4" id="contenedorTarjetas"></div>
-            </section>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 4: PAQUETES -->
-            <section class="bloque reveal" aria-labelledby="titulo-paquete">
-                <h2 id="titulo-paquete">Paquetes Destacados</h2>
-                <article class="paquete mb-5">
-                    <div class="row align-items-center">
-                        <div class="col-md-5 mb-3 mb-md-0"><img src="tarahumara.png" alt="Sierra Tarahumara" class="paquete-img" style="object-fit: cover; height: 100%; border-radius: 8px;"></div>
-                        <div class="col-md-7">
-                            <h3 class="paquete-titulo text-start">Sierra Tarahumara y Tren Chepe Express</h3>
-                            <p class="paquete-descripcion text-start">Conoce la <strong>Sierra Tarahumara, Chihuahua</strong> y vive una experiencia en el <strong>Tren Chepe Express</strong>.</p>
-                            <ul class="paquete-info mt-4">
-                                <li><span class="label">Próxima fecha</span><span>29 ene – 2 feb 2027</span></li>
-                                <li><span class="label">Precio por persona</span><span>$16,000.00 MXN <em>(doble)</em></span></li>
-                            </ul>
-                            <div class="botones mt-3">
-                                <button type="button" class="btn btn-primary w-100 btn-reservar-paquete" data-paquete="Sierra Tarahumara" data-bs-toggle="modal" data-bs-target="#modalReserva">Reservar Sierra Tarahumara</button>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="paquete">
-                    <div class="row align-items-center">
-                        <div class="col-md-5 mb-3 mb-md-0"><img src="Machupichu.png" alt="Machu Picchu" class="paquete-img" style="object-fit: cover; height: 100%; border-radius: 8px;"></div>
-                        <div class="col-md-7">
-                            <h3 class="paquete-titulo text-start">Visita la maravilla de Machu Picchu</h3>
-                            <p class="paquete-descripcion text-start">Vive una experiencia inolvidable. <strong>Fecha: Del 8 al 15 de septiembre.</strong></p>
-                            <ul class="paquete-info mt-4">
-                                <li><span class="label">Precio por persona</span><span>$34,000.00 MXN <em>(doble)</em></span></li>
-                                <li><span class="label">Reserva con</span><span>$2,500.00 MXN</span></li>
-                            </ul>
-                            <div class="botones mt-3">
-                                <button type="button" class="btn btn-primary w-100 btn-reservar-paquete" data-paquete="Machu Picchu" data-bs-toggle="modal" data-bs-target="#modalReserva">Reservar Machu Picchu</button>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 5: COTIZADOR -->
-            <section class="bloque reveal" aria-labelledby="titulo-cotizador" id="titulo-cotizador">
-                <h2>1. Tus Datos</h2>
-                <p class="ayuda">Completa tus datos para cotizar y guardar la reserva en el sistema. Cada campo solo acepta los caracteres que le corresponden.</p>
-                <form class="form" id="formCotizacion" novalidate autocomplete="off">
+    <!-- ============================================================
+         3) TERCERO: COTIZADOR
+         ============================================================ -->
+    <section class="bloque mb-5" id="titulo-cotizador" aria-labelledby="tituloCotizador">
+        <h2 id="tituloCotizador" class="h4 mb-3">Cotiza tu viaje</h2>
+        <p class="text-muted">Ya elegiste destino. Completa tus datos y obtén tu ticket.</p>
+        <div class="row g-4">
+            <!-- Formulario -->
+            <div class="col-12 col-lg-7">
+                <form id="formCotizacion" novalidate class="card shadow-sm p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="nombre" class="form-label">Nombre(s)</label>
-                            <input type="text" id="nombre" class="form-control" placeholder="Solo letras" maxlength="50" autocomplete="off" required>
-                            <div class="invalid-feedback">Solo letras (mínimo 2).</div>
+                            <label for="nombre" class="form-label">Nombre</label>
+                            <input type="text" id="nombre" class="form-control" maxlength="50" required>
                         </div>
                         <div class="col-md-6">
                             <label for="apellidos" class="form-label">Apellidos</label>
-                            <input type="text" id="apellidos" class="form-control" placeholder="Solo letras" maxlength="50" autocomplete="off" required>
-                            <div class="invalid-feedback">Solo letras (mínimo 2).</div>
+                            <input type="text" id="apellidos" class="form-control" maxlength="50" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="correo" class="form-label">Correo electrónico</label>
-                            <input type="text" id="correo" class="form-control" placeholder="usuario@dominio.com" maxlength="100" inputmode="email" spellcheck="false" autocomplete="off" required>
-                            <div class="invalid-feedback">Formato inválido: un solo @ y dominio (ej. usuario@gmail.com).</div>
+                            <label for="correo" class="form-label">Correo</label>
+                            <input type="text" id="correo" class="form-control" maxlength="100" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="telefono" class="form-label">Teléfono</label>
-                            <input type="text" id="telefono" class="form-control" placeholder="10 dígitos" maxlength="10" inputmode="numeric" autocomplete="off" required>
-                            <div class="invalid-feedback">Deben ser exactamente 10 dígitos.</div>
+                            <label for="telefono" class="form-label">Teléfono (10 dígitos)</label>
+                            <input type="text" id="telefono" class="form-control" inputmode="numeric" maxlength="10" required>
                         </div>
                         <div class="col-md-4">
                             <label for="edad" class="form-label">Edad</label>
-                            <input type="text" id="edad" class="form-control" placeholder="18 a 120" maxlength="3" inputmode="numeric" autocomplete="off" required>
-                            <div class="invalid-feedback">Edad entre 18 y 120 años.</div>
+                            <input type="text" id="edad" class="form-control" inputmode="numeric" maxlength="3" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-8">
                             <label for="destino" class="form-label">Destino</label>
                             <select id="destino" class="form-select" required>
-                                <option value="">Selecciona un destino</option>
-                                <option>Valle de Bravo</option><option>Taxco</option><option>Puebla</option><option>Acapulco</option>
-                                <option>Sierra Tarahumara</option><option>Machu Picchu</option>
+                                <option value="">— Selecciona —</option>
+                                <option>Valle de Bravo</option>
+                                <option>Taxco</option>
+                                <option>Puebla</option>
+                                <option>Acapulco</option>
+                                <option>Sierra Tarahumara</option>
+                                <option>Machu Picchu</option>
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label for="fecha" class="form-label">Fecha del viaje</label>
                             <input type="date" id="fecha" class="form-control" required>
-                            <div class="invalid-feedback">Elige una fecha de hoy en adelante.</div>
                         </div>
                         <div class="col-md-6">
-                            <label for="pasajeros" class="form-label">Número de pasajeros (incluyéndote)</label>
-                            <input type="text" id="pasajeros" class="form-control" maxlength="2" inputmode="numeric" value="1" autocomplete="off">
-                            <div class="form-text">Entre 1 y 50.</div>
+                            <label for="pasajeros" class="form-label">Pasajeros (1-50)</label>
+                            <input type="text" id="pasajeros" class="form-control" inputmode="numeric" value="1" maxlength="2" required>
                         </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="col-md-6">
-                            <fieldset class="grupo">
-                                <legend>Tipo de habitación</legend>
-                                <div class="opciones">
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="hab" id="habS" value="sencilla" checked><label class="form-check-label" for="habS">Sencilla</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="hab" id="habD" value="doble"><label class="form-check-label" for="habD">Doble (+15%)</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="hab" id="habSu" value="suite"><label class="form-check-label" for="habSu">Suite (+35%)</label></div>
+
+                        <div class="col-12">
+                            <label class="form-label d-block">Habitación</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="hab" id="habSencilla" value="sencilla" checked>
+                                <label class="form-check-label" for="habSencilla">Sencilla</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="hab" id="habDoble" value="doble">
+                                <label class="form-check-label" for="habDoble">Doble (+15%)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="hab" id="habSuite" value="suite">
+                                <label class="form-check-label" for="habSuite">Suite (+35%)</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label d-block">Servicios extra</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="alimentos">
+                                <label class="form-check-label" for="alimentos">Alimentos (+$450)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="hospedaje">
+                                <label class="form-check-label" for="hospedaje">Hospedaje (+$800)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="tours">
+                                <label class="form-check-label" for="tours">Tours (+$350)</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="switchDescuento"
+                                       onchange="toggleDescuento('switchDescuento')">
+                                <label class="form-check-label" for="switchDescuento">Aplicar descuento 10%</label>
+                            </div>
+                        </div>
+
+                        <!-- Acompañantes -->
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Acompañantes</label>
+                                <span id="contadorAcompanantes" class="badge bg-primary fs-6">0 de 0</span>
+                            </div>
+                            <div id="contenedorAcompanantes" class="d-flex flex-column gap-2"></div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="btnAgregarAcompanante">
+                                + Agregar acompañante
+                            </button>
+                        </div>
+
+                        <!-- Pago -->
+                        <div class="col-12">
+                            <label class="form-label d-block">Método de pago</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="metodoPago" id="pagoTarjeta" value="tarjeta">
+                                <label class="form-check-label" for="pagoTarjeta">Tarjeta</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="metodoPago" id="pagoEfectivo" value="efectivo" checked>
+                                <label class="form-check-label" for="pagoEfectivo">Efectivo</label>
+                            </div>
+
+                            <div id="formularioTarjeta" class="d-none border rounded p-3 mt-2">
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <label for="tarjetaNombre" class="form-label small">Nombre del titular</label>
+                                        <input type="text" id="tarjetaNombre" class="form-control form-control-sm" maxlength="50">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="tarjetaNumero" class="form-label small">Número de tarjeta</label>
+                                        <input type="text" id="tarjetaNumero" class="form-control form-control-sm" inputmode="numeric" maxlength="19">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="tarjetaExp" class="form-label small">MM/AA</label>
+                                        <input type="text" id="tarjetaExp" class="form-control form-control-sm" maxlength="5">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="tarjetaCVV" class="form-label small">CVV</label>
+                                        <input type="text" id="tarjetaCVV" class="form-control form-control-sm" inputmode="numeric" maxlength="3">
+                                    </div>
                                 </div>
-                            </fieldset>
+                                <button type="button" class="btn btn-success btn-sm mt-2" id="btnPagarTarjeta">Pagar con tarjeta</button>
+                            </div>
+
+                            <div id="mensajeEfectivo" class="alert alert-info mt-2 py-2 small">
+                                Pagarás en efectivo al abordar. No olvides llevar tu identificación.
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <fieldset class="grupo">
-                                <legend>Servicios adicionales</legend>
-                                <div class="opciones">
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" id="alimentos"><label class="form-check-label" for="alimentos">Alimentos ($450)</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" id="hospedaje"><label class="form-check-label" for="hospedaje">Hospedaje ($800)</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" id="tours"><label class="form-check-label" for="tours">Tours ($350)</label></div>
-                                </div>
-                            </fieldset>
+
+                        <!-- Botones -->
+                        <div class="col-12 d-flex gap-2 flex-wrap mt-2">
+                            <button type="button" class="btn btn-primary" id="btnCotizar">
+                                <span id="spinnerCotizar" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                <span id="txtCotizar">Cotizar viaje ahora</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btnLimpiar">Limpiar</button>
+                            <button type="button" class="btn btn-success" id="btnImprimir">Imprimir / Descargar PDF</button>
                         </div>
                     </div>
                 </form>
-            </section>
+            </div>
 
-            <hr class="separador">
-
-            <!-- BLOQUE 6: ACOMPAÑANTES -->
-            <section class="bloque reveal" aria-labelledby="titulo-acompanantes" id="titulo-acompanantes">
-                <h2>2. Registro de Acompañantes</h2>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small">Límite de acompañantes:</span>
-                    <span id="contadorAcompanantes" class="badge bg-secondary fs-6">0 de 0</span>
+            <!-- Resumen -->
+            <div class="col-12 col-lg-5">
+                <div id="resumenCompra" class="card shadow-sm p-4 h-100">
+                    <p class="text-muted text-center">Aún no has seleccionado ningún viaje.</p>
                 </div>
-                <div id="contenedorAcompanantes" class="mb-3"></div>
-                <button type="button" id="btnAgregarAcompanante" class="btn btn-outline-primary mb-3">+ Agregar Acompañante</button>
-            </section>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 7: RESUMEN -->
-            <section class="bloque reveal" aria-labelledby="titulo-resumen">
-                <h2 id="titulo-resumen">3. Cotizar y Resumen</h2>
-                <div class="botones mb-4 d-flex gap-2 flex-wrap">
-                    <button type="button" id="btnCotizar" class="btn btn-primary btn-lg flex-grow-1">
-                        <span class="spinner-border spinner-border-sm d-none" id="spinnerCotizar" role="status" aria-hidden="true"></span>
-                        <span id="txtCotizar">Cotizar viaje ahora</span>
-                    </button>
-                    <button type="button" id="btnLimpiar" class="btn btn-secondary">Limpiar</button>
-                    <button type="button" id="btnImprimir" class="btn btn-outline-secondary" title="Imprimir o Guardar PDF">🖨️ PDF</button>
-                </div>
-
-                <div class="form-check form-switch mb-3">
-                    <input class="form-check-input" type="checkbox" id="switchDescuento">
-                    <label class="form-check-label fw-bold" for="switchDescuento">Aplicar descuento del 10% (Opcional)</label>
-                </div>
-
-                <div id="resumenCompra" class="resumen-compra" aria-live="polite">
-                    <p class="text-muted text-center">Aún no has seleccionado ningún viaje ni agregado acompañantes.</p>
-                </div>
-            </section>
-
-            <hr class="separador">
-
-            <!-- BLOQUE 8: PAGOS -->
-            <section class="bloque reveal" aria-labelledby="titulo-pago">
-                <h2 id="titulo-pago">4. Método de Pago</h2>
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <input type="radio" class="btn-check" name="metodoPago" id="pagoTarjeta" value="tarjeta" autocomplete="off">
-                        <label class="btn btn-outline-primary w-100 py-3" for="pagoTarjeta">💳 Tarjeta de Crédito / Débito</label>
-                    </div>
-                    <div class="col-md-6">
-                        <input type="radio" class="btn-check" name="metodoPago" id="pagoEfectivo" value="efectivo" autocomplete="off">
-                        <label class="btn btn-outline-primary w-100 py-3" for="pagoEfectivo">💵 Efectivo / Transferencia</label>
-                    </div>
-                </div>
-                <div id="formularioTarjeta" class="card shadow-sm border-0 bg-light p-4 d-none">
-                    <h4 class="h6 fw-bold mb-3">Datos de la Tarjeta</h4>
-                    <form id="formTarjeta" novalidate autocomplete="off">
-                        <div class="row g-3">
-                            <div class="col-12"><label class="form-label" for="tarjetaNombre">Nombre del titular</label><input type="text" id="tarjetaNombre" class="form-control" maxlength="50" autocomplete="off" required></div>
-                            <div class="col-12"><label class="form-label" for="tarjetaNumero">Número de tarjeta</label><input type="text" id="tarjetaNumero" class="form-control" maxlength="19" inputmode="numeric" autocomplete="off" required></div>
-                            <div class="col-6"><label class="form-label" for="tarjetaExp">Expiración</label><input type="text" id="tarjetaExp" class="form-control" placeholder="MM/AA" maxlength="5" inputmode="numeric" autocomplete="off" required></div>
-                            <div class="col-6"><label class="form-label" for="tarjetaCVV">CVV</label><input type="password" id="tarjetaCVV" class="form-control" maxlength="3" inputmode="numeric" autocomplete="off" required></div>
-                        </div>
-                        <button type="button" id="btnPagarTarjeta" class="btn btn-success w-100 mt-3">Pagar con Tarjeta</button>
-                    </form>
-                </div>
-                <div id="mensajeEfectivo" class="alert alert-info d-none text-center p-4">
-                    <h4 class="h5 fw-bold mb-2">Pago en Efectivo o Transferencia</h4>
-                    <p class="mb-3">Por tu seguridad, ponte en contacto con un asesor.</p>
-                    <a href="tel:5549113598" class="btn btn-primary">📞 Llamar al 5549113598</a>
-                    <a href="mailto:aptpullman@gmail.com" class="btn btn-outline-primary ms-2">✉️ Enviar Correo</a>
-                </div>
-            </section>
-
-            <hr class="separador">
-
-            <!-- ADMINISTRACIÓN -->
-            <section class="bloque reveal" id="admin-panel">
-                <h2>Panel de Administración (CRUD)</h2>
-                <p class="ayuda">Gestiona clientes y viajes en la base de datos. Todos los campos pasan por los mismos filtros de seguridad.</p>
-
-                <!-- BUSCADOR DE REGISTROS -->
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-body">
-                        <label for="buscadorAdmin" class="form-label fw-bold">🔍 Buscar registros</label>
-                        <div class="input-group">
-                            <input type="text" id="buscadorAdmin" class="form-control" placeholder="ID, nombre, correo, destino o fecha (ej. 2027-01)" maxlength="60" autocomplete="off" spellcheck="false">
-                            <button type="button" id="btnLimpiarBusquedaAdmin" class="btn btn-outline-secondary">Limpiar</button>
-                        </div>
-                        <div id="resultadoBusquedaAdmin" class="small text-primary fw-bold mt-2" aria-live="polite"></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-5 mb-4">
-                        <div class="card shadow-sm border-0">
-                            <div class="card-header bg-primary text-white"><h5 id="adminFormTitle" class="mb-0">Registrar Nuevo Cliente</h5></div>
-                            <div class="card-body bg-light">
-                                <form id="formCliente" novalidate autocomplete="off">
-                                    <input type="hidden" id="adminId">
-                                    <input type="hidden" id="adminReservaId">
-
-                                    <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">Datos del Cliente</h6>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="adminNombre">Nombre Completo</label>
-                                        <input type="text" id="adminNombre" class="form-control" placeholder="Solo letras" maxlength="100" autocomplete="off" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="adminCorreo">Correo Electrónico</label>
-                                        <input type="text" id="adminCorreo" class="form-control" placeholder="usuario@dominio.com" maxlength="100" inputmode="email" spellcheck="false" autocomplete="off" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="adminEdad">Edad</label>
-                                        <input type="text" id="adminEdad" class="form-control" placeholder="18 a 120" maxlength="3" inputmode="numeric" autocomplete="off" required>
-                                    </div>
-
-                                    <h6 class="fw-bold text-primary mb-3 mt-4 border-bottom pb-2">Datos del Viaje</h6>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="adminDestino">Destino</label>
-                                        <select id="adminDestino" class="form-select">
-                                            <option value="">Sin viaje registrado</option>
-                                            <option>Valle de Bravo</option><option>Taxco</option><option>Puebla</option><option>Acapulco</option>
-                                            <option>Sierra Tarahumara</option><option>Machu Picchu</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label" for="adminFecha">Fecha del Viaje</label>
-                                        <input type="date" id="adminFecha" class="form-control">
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label" for="adminPasajeros">Pasajeros</label>
-                                            <input type="text" id="adminPasajeros" class="form-control" maxlength="2" inputmode="numeric" value="1" autocomplete="off">
-                                        </div>
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label" for="adminTotal">Total Pagado (MXN)</label>
-                                            <input type="text" id="adminTotal" class="form-control" maxlength="12" inputmode="decimal" value="0" autocomplete="off">
-                                        </div>
-                                    </div>
-
-                                    <div class="form-check form-switch mb-3">
-                                        <input class="form-check-input" type="checkbox" id="adminSwitchDescuento">
-                                        <label class="form-check-label fw-bold" for="adminSwitchDescuento">Aplicar descuento del 10%</label>
-                                    </div>
-
-                                    <button type="submit" id="btnAdminGuardar" class="btn btn-success w-100">Guardar Cliente</button>
-                                    <button type="button" id="btnAdminCancelar" class="btn btn-secondary w-100 mt-2 d-none">Cancelar Edición</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-7">
-                        <h4 class="h5 fw-bold text-primary mb-3">Clientes Registrados</h4>
-                        <div class="table-responsive shadow-sm rounded mb-5">
-                            <table class="table table-hover table-bordered mb-0">
-                                <thead class="table-dark">
-                                    <tr><th>ID</th><th>Cliente</th><th>Correo</th><th>Edad</th><th>Viaje Registrado</th><th class="text-center">Acciones</th></tr>
-                                </thead>
-                                <tbody id="adminTablaClientes"><tr><td colspan="6" class="text-center text-muted">Cargando clientes...</td></tr></tbody>
-                            </table>
-                        </div>
-
-                        <h4 class="h5 fw-bold text-primary mb-3">Historial de Reservas</h4>
-                        <div class="table-responsive shadow-sm rounded">
-                            <table class="table table-hover table-bordered mb-0">
-                                <thead class="table-dark">
-                                    <tr><th>ID</th><th>Cliente</th><th>Destino</th><th>Fecha Viaje</th><th>Pax</th><th>Total</th><th class="text-center">Acciones</th></tr>
-                                </thead>
-                                <tbody id="adminTablaReservas"><tr><td colspan="7" class="text-center text-muted">Cargando reservas...</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <hr class="separador">
-
-            <!-- CONTACTO -->
-            <section class="bloque reveal" aria-labelledby="titulo-contacto" id="titulo-contacto">
-                <h2 id="titulo-contacto">Contacto</h2>
-                <div class="contacto">
-                    <p><span class="label">Teléfono</span> 5549113598</p>
-                    <p><span class="label">Correo</span> aptpullman@gmail.com</p>
-                </div>
-            </section>
-
+            </div>
         </div>
-    </main>
+    </section>
 
-    <!-- MODALES -->
-    <div class="modal fade" id="modalLogin" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title">Iniciar sesión</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <!-- ============================================================
+         4) ADMINISTRACIÓN
+         ============================================================ -->
+    <section class="bloque mb-5" id="seccionAdmin" aria-labelledby="tituloAdmin">
+        <h2 id="tituloAdmin" class="h4 mb-3">Administración</h2>
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-8">
+                <input type="text" id="buscadorAdmin" class="form-control" placeholder="Buscar cliente, correo o destino…">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-outline-secondary w-100" type="button" id="btnLimpiarBusquedaAdmin">Limpiar búsqueda</button>
+            </div>
+        </div>
+        <div id="resultadoBusquedaAdmin" class="small text-muted mb-3"></div>
+
+        <form id="formCliente" class="card shadow-sm p-3 mb-4" novalidate>
+            <h5 id="adminFormTitle" class="mb-3">Registrar Nuevo Cliente</h5>
+            <input type="hidden" id="adminId">
+            <input type="hidden" id="adminReservaId">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label for="adminNombre" class="form-label small">Nombre</label>
+                    <input type="text" id="adminNombre" class="form-control form-control-sm" maxlength="50">
+                </div>
+                <div class="col-md-4">
+                    <label for="adminCorreo" class="form-label small">Correo</label>
+                    <input type="text" id="adminCorreo" class="form-control form-control-sm" maxlength="100">
+                </div>
+                <div class="col-md-2">
+                    <label for="adminEdad" class="form-label small">Edad</label>
+                    <input type="text" id="adminEdad" class="form-control form-control-sm" maxlength="3">
+                </div>
+                <div class="col-md-2">
+                    <label for="adminPasajeros" class="form-label small">Pasajeros</label>
+                    <input type="text" id="adminPasajeros" class="form-control form-control-sm" value="1" maxlength="2">
+                </div>
+                <div class="col-md-4">
+                    <label for="adminDestino" class="form-label small">Destino</label>
+                    <select id="adminDestino" class="form-select form-select-sm">
+                        <option value="">— Sin viaje —</option>
+                        <option>Valle de Bravo</option>
+                        <option>Taxco</option>
+                        <option>Puebla</option>
+                        <option>Acapulco</option>
+                        <option>Sierra Tarahumara</option>
+                        <option>Machu Picchu</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="adminFecha" class="form-label small">Fecha del viaje</label>
+                    <input type="date" id="adminFecha" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label for="adminTotal" class="form-label small">Total</label>
+                    <input type="text" id="adminTotal" class="form-control form-control-sm" readonly value="0">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="adminSwitchDescuento"
+                               onchange="calcularTotalAdmin()">
+                        <label class="form-check-label small" for="adminSwitchDescuento">-10%</label>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success" id="btnAdminGuardar">Guardar Cliente</button>
+                <button type="button" class="btn btn-secondary d-none" id="btnAdminCancelar">Cancelar edición</button>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-6">
+                <h5 class="h6">Clientes</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th><th>Nombre</th><th>Correo</th><th>Edad</th><th>Viajes</th><th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTablaClientes"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-12 col-xl-6">
+                <h5 class="h6">Reservas</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Pax</th><th>Total</th><th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTablaReservas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container small">
+        <p class="mb-1">© <span id="anioActual"></span> Autobuses Pullman Tours — Sistema APT</p>
+        <p class="mb-0 text-white-50">Hecho con ❤️ para viajeros mexicanos.</p>
+    </div>
+</footer>
+
+<!-- ==================== MODAL LOGIN ==================== -->
+<div class="modal fade" id="modalLogin" tabindex="-1" aria-labelledby="modalLoginLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formLogin" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLoginLabel">Iniciar sesión</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
                 <div class="modal-body">
-                    <form id="formLogin" novalidate>
-                        <label for="loginCorreo" class="form-label">Correo</label>
-                        <input type="text" id="loginCorreo" class="form-control mb-2" maxlength="100" inputmode="email" spellcheck="false" autocomplete="username" required>
-                        <label for="loginPass" class="form-label">Contraseña</label>
-                        <input type="password" id="loginPass" class="form-control mb-3" maxlength="40" autocomplete="current-password" required>
-                        <div id="avisoLogin" class="alert d-none"></div>
-                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="modalDescuento" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-warning text-dark"><h5 class="modal-title fw-bold">🎁 Reclamar Cupón</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-                <div class="modal-body text-center">
-                    <input type="text" id="inputCupon" class="form-control form-control-lg text-center fw-bold mb-3" placeholder="Ej. APT-VIP-10" maxlength="20" autocomplete="off">
-                    <div id="mensajeCupon" class="alert d-none"></div>
+                    <div id="avisoLogin" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="mb-3">
+                        <label for="loginCorreo" class="form-label">Correo (Gmail o Hotmail)</label>
+                        <input type="text" id="loginCorreo" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPass" class="form-label">Contraseña (mín. 6)</label>
+                        <input type="password" id="loginPass" class="form-control" maxlength="100" required>
+                    </div>
+                    <p class="small text-muted mb-0">Demo: cualquier correo @gmail.com / @hotmail.com con contraseña de 6+ caracteres.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" id="btnAplicarCupon" class="btn btn-warning fw-bold">Aplicar Cupón</button>
+                    <button type="submit" class="btn btn-primary w-100">Entrar</button>
                 </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL DESCUENTO ==================== -->
+<div class="modal fade" id="modalDescuento" tabindex="-1" aria-labelledby="modalDescuentoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDescuentoLabel">Aplicar cupón</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mensajeCupon" class="alert d-none" role="alert"></div>
+                <label for="inputCupon" class="form-label">Código</label>
+                <input type="text" id="inputCupon" class="form-control" placeholder="APT-VIP-10" maxlength="20" autocomplete="off">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnAplicarCupon">Aplicar</button>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="modal fade" id="modalReserva" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title">Reservar paquete</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-                <div class="modal-body"><p id="textoReserva">...</p></div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" id="btnModalReservaAccion" class="btn btn-primary">Ir a cotizar</button>
-                </div>
+<!-- ==================== MODAL RESERVA (paquetes) ==================== -->
+<div class="modal fade" id="modalReserva" tabindex="-1" aria-labelledby="modalReservaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalReservaLabel">Reservar paquete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p id="textoReserva" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnModalReservaAccion">Continuar</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Toast -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
-            <div class="toast-header"><strong class="me-auto">APT Pullman Tours</strong><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button></div>
-            <div class="toast-body" id="toastBody"></div>
+<!-- ==================== TOAST ==================== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+    <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">APT</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
         </div>
+        <div class="toast-body" id="toastBody"></div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="scripts3.js"></script>
+<!-- ==================== SCRIPTS ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+<!-- script propio al final -->
+<script src="scripts3.js" defer></script>
+
+<!-- Año dinámico -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const el = document.getElementById("anioActual");
+        if (el) el.textContent = new Date().getFullYear();
+    });
+</script>
+
 </body>
 </html>

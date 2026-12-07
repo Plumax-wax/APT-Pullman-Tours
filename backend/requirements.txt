@@ -1,5 +1,6 @@
-Flask
+flask
 flask-cors
 psycopg2-binary
+python-dotenv
+tzdata
 gunicorn
-requests

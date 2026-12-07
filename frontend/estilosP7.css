@@ -1,379 +1,588 @@
 /* ============================================================
-   SISTEMA WEB APT | Autobuses Pullman Tours
-   Archivo: estilosP7.css
+   APT | Autobuses Pullman Tours — estilos.css
+   Diseño con CSS variables, modo oscuro real, stepper, skeletons
    ============================================================ */
 
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
+/* --- 1. Variables y tema --- */
 :root {
-    --azul-900: #0f2f57;
-    --azul-700: #1e5fa8;
-    --azul-500: #2c7fd1;
-    --azul-100: #e8f2fc;
-    --azul-050: #f5f9fd;
-    --verde-700: #0a7d2c;
-    --vino-700: #b00020;
-    --gris-900: #1f2937;
-    --gris-700: #374151;
-    --gris-500: #6b7280;
-    --radio: 8px;
-    --sombra-sm: 0 2px 6px rgba(15, 47, 87, 0.06);
-    --sombra-md: 0 6px 16px rgba(15, 47, 87, 0.10);
-    --sombra-lg: 0 14px 40px rgba(15, 47, 87, 0.16);
+    --apt-primary: #0d6efd;
+    --apt-primary-dark: #0a58ca;
+    --apt-success: #198754;
+    --apt-bg: #ffffff;
+    --apt-surface: #f8f9fa;
+    --apt-surface-2: #ffffff;
+    --apt-text: #212529;
+    --apt-muted: #6c757d;
+    --apt-border: #dee2e6;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.06);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.18);
+    --apt-radius: .75rem;
+    --apt-radius-sm: .5rem;
+    --apt-space-1: .25rem;
+    --apt-space-2: .5rem;
+    --apt-space-3: .75rem;
+    --apt-space-4: 1rem;
+    --apt-space-5: 1.5rem;
+    --apt-space-6: 2rem;
+    --apt-space-7: 3rem;
+    --apt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+[data-theme="dark"] {
+    --apt-bg: #121212;
+    --apt-surface: #1e1e1e;
+    --apt-surface-2: #242424;
+    --apt-text: #e9ecef;
+    --apt-muted: #adb5bd;
+    --apt-border: #343a40;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.4);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.35);
+}
+
+/* --- 2. Base --- */
+* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-
 body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(160deg, #eef4fb 0%, #d7e6f5 100%);
-    color: var(--gris-900);
-    line-height: 1.6;
-    min-height: 100vh;
-    transition: background 0.4s ease, color 0.4s ease;
+    font-family: var(--apt-font);
+    background: var(--apt-bg);
+    color: var(--apt-text);
+    transition: background .3s ease, color .3s ease;
+    line-height: 1.55;
+}
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; }
+h5 { font-size: 1.05rem; font-weight: 600; }
+a { color: var(--apt-primary); }
+.text-muted { color: var(--apt-muted) !important; }
+
+/* --- 3. Componentes base sobreescritos para el tema --- */
+.card {
+    background: var(--apt-surface-2);
+    border: 1px solid var(--apt-border);
+    border-radius: var(--apt-radius);
+    box-shadow: var(--apt-shadow);
+    transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+}
+.form-control, .form-select {
+    background: var(--apt-surface-2);
+    color: var(--apt-text);
+    border-color: var(--apt-border);
+    border-radius: var(--apt-radius-sm);
+}
+.form-control:focus, .form-select:focus {
+    background: var(--apt-surface-2);
+    color: var(--apt-text);
+    border-color: var(--apt-primary);
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.2);
+}
+.form-control::placeholder { color: var(--apt-muted); }
+.table { color: var(--apt-text); }
+.table-light { background: var(--apt-surface) !important; color: var(--apt-text) !important; }
+body[data-theme="dark"] .table-light th { color: var(--apt-muted); }
+
+/* --- 4. HERO con logo APT --- */
+.apt-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 6vw, 4.5rem) 0;
+    background: linear-gradient(135deg, #0d6efd 0%, #6ea8fe 55%, #a5c8ff 100%);
+    color: #fff;
+    text-align: center;
+}
+.apt-hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.18) 0, transparent 40%),
+                      radial-gradient(circle at 80% 80%, rgba(255,255,255,.12) 0, transparent 40%);
+    pointer-events: none;
+}
+.apt-hero-logo {
+    display: inline-flex; align-items: center; gap: .75rem;
+    background: rgba(255,255,255,.15);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px;
+    padding: .5rem 1.25rem;
+    margin-bottom: var(--apt-space-4);
+    animation: logoFadeIn .8s ease;
+}
+.apt-hero-logo svg { width: 36px; height: 36px; }
+.apt-hero-logo span { font-weight: 800; letter-spacing: .04em; font-size: 1.1rem; }
+@keyframes logoFadeIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.apt-hero h1 { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.apt-hero p { color: rgba(255,255,255,.92); }
+.apt-hero-cta { display: inline-flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+.apt-hero .btn-light { font-weight: 600; }
+
+/* --- 5. Navbar --- */
+.navbar-brand { display: inline-flex; align-items: center; gap: .5rem; }
+.navbar-brand svg { width: 28px; height: 28px; }
+
+/* --- 6. Stepper del flujo --- */
+.apt-stepper {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--apt-space-2);
+    margin: 0 auto var(--apt-space-5);
+    max-width: 720px;
+    padding: 0 var(--apt-space-2);
+}
+.apt-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    font-size: .85rem;
+    color: var(--apt-muted);
+    transition: color .3s ease;
+}
+.apt-step::before {
+    content: "";
+    display: block;
+    width: 34px; height: 34px;
+    margin: 0 auto .35rem;
+    border-radius: 50%;
+    background: var(--apt-surface);
+    border: 2px solid var(--apt-border);
+    color: var(--apt-muted);
+    line-height: 30px;
+    font-weight: 700;
+    transition: all .3s ease;
+}
+.apt-step[data-step="1"]::before { content: "1"; }
+.apt-step[data-step="2"]::before { content: "2"; }
+.apt-step[data-step="3"]::before { content: "3"; }
+.apt-step[data-step="4"]::before { content: "4"; }
+.apt-step.activo { color: var(--apt-primary); font-weight: 600; }
+.apt-step.activo::before {
+    background: var(--apt-primary);
+    color: #fff;
+    border-color: var(--apt-primary);
+    box-shadow: 0 0 0 6px rgba(13,110,253,.15);
+}
+.apt-step.completado::before {
+    content: "✓";
+    background: var(--apt-success);
+    color: #fff;
+    border-color: var(--apt-success);
 }
 
-h1, h2, h3, .btn, .eslogan, .precio { font-family: 'Poppins', system-ui, sans-serif; }
-
-/* ---------- CAJA ---------- */
-.caja {
-    background: #fff;
-    border-top: 6px solid var(--azul-700);
-    box-shadow: var(--sombra-lg);
-    transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
-}
-
-/* ---------- ANIMACIÓN SCROLL (REVEAL) ---------- */
-.reveal {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-.reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* ---------- LOGO Y ESLOGAN ---------- */
-.bloque-logo .logo { transition: transform 0.25s ease; }
-.bloque-logo .logo:hover { transform: scale(1.05); }
-.eslogan {
-    color: var(--azul-700);
-    font-style: italic;
-    font-size: 1rem;
+/* --- 7. Tarjetas de destino --- */
+.tarjeta-viaje-premium {
     cursor: pointer;
-    display: inline-block;
-    background: linear-gradient(90deg, var(--azul-700) 0%, #4fb3ff 50%, var(--azul-700) 100%);
+    border: 2px solid transparent;
+    overflow: hidden;
+    position: relative;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.tarjeta-viaje-premium:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--apt-shadow-hover);
+}
+.tarjeta-viaje-premium img { transition: transform .4s ease; }
+.tarjeta-viaje-premium:hover img { transform: scale(1.08); }
+.tarjeta-viaje-premium.seleccionada {
+    border-color: var(--apt-primary);
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+}
+.tarjeta-viaje-premium.seleccionada::after {
+    content: "✓ Seleccionado";
+    position: absolute; top: 8px; right: 8px;
+    background: var(--apt-primary); color: #fff;
+    font-size: .75rem; padding: 2px 8px; border-radius: 999px;
+    animation: popCheck .35s ease;
+}
+.tarjeta-viaje-premium .btn-reservar-tarjeta {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .25s ease, transform .25s ease;
+}
+.tarjeta-viaje-premium:hover .btn-reservar-tarjeta,
+.tarjeta-viaje-premium.seleccionada .btn-reservar-tarjeta {
+    opacity: 1; transform: translateY(0);
+}
+@keyframes popCheck {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- 8. Reveal al scroll --- */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* --- 9. Resumen sticky --- */
+.resumen-sticky { position: sticky; top: 84px; }
+@media (max-width: 991.98px) {
+    .resumen-sticky { position: static; }
+    .resumen-movil-barra {
+        position: fixed; left: 0; right: 0; bottom: 0;
+        background: var(--apt-surface-2);
+        border-top: 1px solid var(--apt-border);
+        padding: .65rem 1rem;
+        display: flex; align-items: center; justify-content: space-between;
+        z-index: 1030;
+        box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+    }
+    .resumen-movil-barra .total { font-weight: 700; color: var(--apt-primary); }
+    body { padding-bottom: 76px; }
+}
+
+/* --- 10. Skeletons --- */
+.skeleton {
+    background: linear-gradient(90deg, var(--apt-surface) 25%, var(--apt-border) 50%, var(--apt-surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmerSkeleton 1.4s infinite;
+    border-radius: var(--apt-radius-sm);
+    height: 1rem;
+    margin: .35rem 0;
+}
+@keyframes shimmerSkeleton { to { background-position: -200% 0; } }
+
+/* --- 11. Empty state --- */
+.empty-state {
+    text-align: center;
+    padding: var(--apt-space-7) var(--apt-space-3);
+    color: var(--apt-muted);
+}
+.empty-state .emoji { font-size: 2.5rem; display: block; margin-bottom: var(--apt-space-2); }
+
+/* --- 12. Botones --- */
+.btn { border-radius: var(--apt-radius-sm); transition: transform .15s ease, box-shadow .15s ease; }
+.btn:active { transform: scale(.97); }
+.btn-pulso { animation: pulseBtn .5s ease; }
+@keyframes pulseBtn {
+    0%   { box-shadow: 0 0 0 0 rgba(13,110,253,.55); }
+    70%  { box-shadow: 0 0 0 12px rgba(13,110,253,0); }
+    100% { box-shadow: 0 0 0 0 rgba(13,110,253,0); }
+}
+
+/* --- 13. Resumen total (destello) --- */
+.resumen-total.destello { animation: destello .4s ease; }
+@keyframes destello {
+    0% { background: #fff3cd; }
+    100% { background: transparent; }
+}
+.resumen-item { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px dashed var(--apt-border); font-size: .92rem; }
+.resumen-item:last-child { border-bottom: none; }
+.resumen-titulo { font-size: 1.1rem; font-weight: 700; margin-bottom: var(--apt-space-3); }
+.resumen-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: var(--apt-space-3); margin-top: var(--apt-space-3); border-top: 2px solid var(--apt-primary); color: var(--apt-primary); }
+
+/* --- 14. Acompañantes --- */
+.fila-acompanante {
+    display: grid; grid-template-columns: 1fr 90px auto; gap: .5rem;
+    animation: slideIn .25s ease;
+}
+.fila-acompanante.saliendo { animation: slideOut .25s ease forwards; }
+.fila-acompanante .btn-eliminar {
+    background: transparent; border: 1px solid var(--apt-border); border-radius: var(--apt-radius-sm);
+    color: #dc3545; font-size: .8rem; padding: 0 .6rem;
+}
+.fila-acompanante .btn-eliminar:hover { background: #dc3545; color: #fff; }
+@keyframes slideIn  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(12px); } }
+
+/* --- 15. Eslogan shimmer --- */
+.shimmer {
+    background: linear-gradient(90deg, #fff 0%, #cfe2ff 40%, #fff 80%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    transition: transform 0.25s ease;
+    animation: shimmer 2.5s linear infinite;
 }
-.eslogan:hover { transform: scale(1.05); }
-.eslogan.shimmer { animation: shine 1.5s linear infinite; }
-@keyframes shine { to { background-position: 200% center; } }
+@keyframes shimmer { to { background-position: 200% center; } }
 
-/* ---------- SEPARADORES Y TÍTULOS ---------- */
-.separador { 
-    border: none; 
-    border-top: 1px solid var(--azul-100); 
-    margin: 40px 0; 
-    transition: border-color 0.4s ease; 
-}
-.bloque h2 { 
-    color: var(--azul-900); 
-    font-size: 1.4rem; 
-    font-weight: 700; 
-    padding-bottom: 8px; 
-    margin-bottom: 20px; 
-    border-bottom: 2px solid var(--azul-100); 
-    transition: color 0.4s ease, border-color 0.4s ease; 
-}
-.ayuda { font-size: 0.9rem; color: var(--gris-500); margin-bottom: 15px; }
+/* --- 16. Carrusel --- */
+.carousel-inner img { filter: brightness(.92); transition: filter .4s ease; }
+.carousel-item.active .carousel-inner img { filter: brightness(1); }
 
-/* ---------- FORMULARIOS ---------- */
-.form-label { 
-    font-weight: 600; 
-    font-size: 0.9rem; 
-    color: var(--gris-700); 
-    transition: color 0.4s ease; 
+/* --- 17. Flecha de flujo --- */
+.flecha-flujo {
+    display: block; text-align: center;
+    font-size: 1.8rem; color: var(--apt-primary);
+    animation: bounce 1.6s infinite;
+    text-decoration: none;
 }
-.form-control, .form-select { 
-    background: var(--azul-050); 
-    border: 1.5px solid var(--azul-100); 
-    color: var(--gris-900);
-    transition: all 0.25s ease; 
-}
-.form-control:focus, .form-select:focus { 
-    background: #fff; 
-    border-color: var(--azul-700); 
-    box-shadow: 0 0 0 3px rgba(30, 95, 168, 0.15); 
-}
-.form-control.is-invalid, .form-select.is-invalid { border-color: var(--vino-700); background-color: #fff3f3; }
-.form-control.is-valid, .form-select.is-valid { border-color: var(--verde-700); }
+@keyframes bounce { 0%,100% { transform: translateY(0);} 50% { transform: translateY(8px);} }
 
-/* ---------- BOTONES ---------- */
-.btn { 
-    border-radius: var(--radio); 
-    font-weight: 600; 
-    transition: transform .18s ease, box-shadow .18s ease, background-color .25s ease; 
+/* --- 18. Focus accesible --- */
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--apt-primary);
+    outline-offset: 2px;
 }
-.btn:active:not(:disabled) { transform: translateY(0) scale(.96); box-shadow: none; }
-.btn-primary { 
-    background: linear-gradient(135deg, var(--azul-700), var(--azul-500)); 
-    border: none; 
-    box-shadow: 0 4px 10px rgba(30, 95, 168, 0.28); 
-}
-.btn-primary:hover { 
-    background: linear-gradient(135deg, #164a85, var(--azul-700)); 
-    transform: translateY(-2px); 
-    box-shadow: 0 8px 16px rgba(30, 95, 168, 0.35); 
-}
-.btn-pulso { animation: pulsoBtn .45s ease; }
-@keyframes pulsoBtn { 
-    0% { box-shadow: 0 0 0 0 rgba(10,125,44,.55); } 
-    100% { box-shadow: 0 0 0 14px rgba(10,125,44,0); } 
-}
-
-/* ---------- CARRUSEL Y TARJETAS ---------- */
-.carrusel-animado .carousel-item .img-carrusel { transition: transform 5s ease; }
-.carrusel-animado .carousel-item.active .img-carrusel { transform: scale(1.1); }
-
-.tarjeta-viaje-premium {
-    cursor: pointer;
-    background: var(--azul-050);
-    border: 1px solid var(--azul-100) !important;
-    border-radius: var(--radio);
-    overflow: hidden;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.4s ease, border-color 0.4s ease;
-}
-.tarjeta-viaje-premium:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(30, 95, 168, 0.2) !important; }
-.tarjeta-viaje-premium.seleccionada { border: 2px solid var(--azul-700) !important; background: var(--azul-100) !important; }
-
-/* ---------- PAQUETES ---------- */
-.paquete { 
-    background: var(--azul-050); 
-    border: 1px solid var(--azul-100); 
-    border-radius: var(--radio); 
-    padding: 24px 26px; 
-    box-shadow: var(--sombra-sm); 
-    transition: background 0.4s ease, border-color 0.4s ease; 
-}
-.paquete-img { 
-    display: block; 
-    width: 100%; 
-    height: 100%; 
-    object-fit: cover; 
-    border-radius: var(--radio); 
-    margin-bottom: 18px; 
-}
-.paquete-titulo { color: var(--azul-900); font-size: 1.15rem; margin-bottom: 10px; font-weight: 700; }
-.paquete-info { list-style: none; padding: 0; display: grid; gap: 8px; margin-bottom: 16px; }
-.paquete-info li { 
-    display: flex; 
-    justify-content: space-between; 
-    padding: 8px 12px; 
-    background: #fff; 
-    border-radius: var(--radio); 
-    border-left: 3px solid var(--azul-700); 
-    font-size: 0.94rem; 
-    transition: background 0.4s ease, border-color 0.4s ease; 
-}
-.paquete-info .label { font-weight: 600; color: var(--azul-900); }
-
-/* ---------- ACOMPAÑANTES ---------- */
-.fila-acompanante {
-    display: grid;
-    grid-template-columns: 1fr 140px auto;
-    gap: 12px;
-    align-items: end;
-    padding: 14px;
-    margin-bottom: 10px;
-    background: var(--azul-050);
-    border: 1px solid var(--azul-100);
-    border-radius: var(--radio);
-    animation: filaEntra .3s ease-out;
-    transition: background 0.4s ease, border-color 0.4s ease;
-}
-.fila-acompanante.saliendo { animation: filaSale .25s ease-in forwards; }
-@keyframes filaEntra { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
-@keyframes filaSale  { to { opacity: 0; transform: translateX(30px); } }
-
-.btn-eliminar { 
-    background: transparent; 
-    color: var(--vino-700); 
-    border: 1.5px solid var(--vino-700); 
-    border-radius: var(--radio); 
-    padding: 6px 14px; 
-    font-weight: 600; 
-    transition: all 0.2s ease; 
-}
-.btn-eliminar:hover { background: var(--vino-700); color: #fff; transform: translateY(-2px); }
-
-/* ---------- RESUMEN DE COMPRA ---------- */
-.resumen-compra { 
-    background: var(--azul-050); 
-    border: 1px solid var(--azul-100); 
-    border-radius: var(--radio); 
-    padding: 20px; 
-    transition: background 0.4s ease, border-color 0.4s ease; 
-}
-.resumen-titulo { 
-    color: var(--azul-700); 
-    border-bottom: 2px dashed var(--azul-100); 
-    padding-bottom: 10px; 
-    margin-bottom: 15px; 
-    font-weight: 700; 
-    transition: color 0.4s ease, border-color 0.4s ease; 
-}
-.resumen-item { 
-    display: flex; 
-    justify-content: space-between; 
-    padding: 8px 0; 
-    border-bottom: 1px solid var(--gris-100); 
-    font-size: 0.95rem; 
-    transition: border-color 0.4s ease; 
-}
-.resumen-total { 
-    display: flex; 
-    justify-content: space-between; 
-    margin-top: 15px; 
-    padding-top: 15px; 
-    border-top: 2px solid var(--azul-100); 
-    font-size: 1.3rem; 
-    color: var(--verde-700); 
-    font-weight: 700; 
-    transition: border-color 0.4s ease; 
-}
-.destello { animation: destelloAnim 0.4s ease-out; }
-@keyframes destelloAnim { 0% { background-color: #d4edda; transform: scale(1.02); } 100% { background-color: transparent; transform: scale(1); } }
-
-/* ---------- MÉTODOS DE PAGO ---------- */
-.btn-check:checked + .btn-outline-primary {
-    background-color: var(--azul-700);
-    color: white;
-    border-color: var(--azul-700);
-}
-
-/* Ajuste para el cupón */
-#inputCupon {
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-/* Ajuste para el buscador */
-#resultadoBusqueda { 
-    word-break: break-all; 
-}
-
 /* ============================================================
-   MODO OSCURO MEJORADO (PRO)
+   NUEVAS MEJORAS DE DISEÑO (APT)
    ============================================================ */
-body.modo-oscuro {
-    --bg-1: #0a1628;
-    --bg-2: #152238;
-    --bg-card: #16223a;
-    --bg-elev: #1c2b45;
-    --bg-input: #0e1a2c;
-    --border-soft: #24344d;
-    --border-strong: #2c4160;
-    --text-main: #e5ecf6;
-    --text-soft: #c9d6e8;
-    --text-muted: #8fa0b8;
-    --azul-soft: #a9cdf5;
 
-    background: radial-gradient(circle at 50% 0%, #12203a 0%, #0a1628 60%, #050b14 100%);
-    color: var(--text-main);
+:root {
+    --apt-primary: #0d6efd;
+    --apt-success: #198754;
+    --apt-bg: #f4f7f6; /* Fondo gris muy claro para resaltar las cards blancas */
+    --apt-surface: #ffffff;
+    --apt-text: #212529;
+    --apt-muted: #6c757d;
+    --apt-border: #e9ecef;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.05);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.15);
+    --apt-radius: .75rem;
 }
 
-/* Transiciones globales para todos los componentes */
-body.modo-oscuro .caja, body.modo-oscuro .tarjeta-viaje-premium, body.modo-oscuro .paquete, 
-body.modo-oscuro .contacto, body.modo-oscuro .form-control, body.modo-oscuro .form-select, 
-body.modo-oscuro .resumen-compra, body.modo-oscuro .fila-acompanante, body.modo-oscuro .modal-content {
-    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+[data-theme="dark"] {
+    --apt-bg: #121212;
+    --apt-surface: #1e1e1e;
+    --apt-text: #e9ecef;
+    --apt-muted: #adb5bd;
+    --apt-border: #343a40;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.4);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.35);
 }
 
-body.modo-oscuro .caja {
-    background: var(--bg-card);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border-soft);
-    border-top-color: var(--azul-500);
+body {
+    background-color: var(--apt-bg);
+    color: var(--apt-text);
+    transition: background .3s ease, color .3s ease;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-bottom: 76px; /* espacio para la barra móvil */
 }
 
-/* Textos y Títulos */
-body.modo-oscuro h1, body.modo-oscuro h2, body.modo-oscuro h3, body.modo-oscuro h5, body.modo-oscuro .navbar-brand { color: var(--azul-soft) !important; }
-body.modo-oscuro .separador { border-top-color: var(--border-soft); }
-body.modo-oscuro .bloque h2 { border-bottom-color: var(--border-soft); }
-body.modo-oscuro .ayuda, body.modo-oscuro .text-muted { color: var(--text-muted) !important; }
-body.modo-oscuro .form-label { color: var(--text-soft); }
-
-/* Inputs y Selects */
+/* Arreglo visual para el modo oscuro en las tablas y cards */
+body.modo-oscuro .card,
+body.modo-oscuro .table-responsive,
+body.modo-oscuro .bg-light {
+    background-color: var(--apt-surface) !important;
+    color: var(--apt-text) !important;
+}
+body.modo-oscuro .table-light { background-color: #2b3035 !important; color: #e9ecef !important; }
 body.modo-oscuro .form-control, body.modo-oscuro .form-select {
-    background-color: var(--bg-input) !important;
-    color: var(--text-main) !important;
-    border-color: var(--border-soft) !important;
-}
-body.modo-oscuro .form-control::placeholder { color: #6f819a !important; }
-body.modo-oscuro .form-control:focus, body.modo-oscuro .form-select:focus {
-    background-color: #101d33 !important;
-    border-color: var(--azul-500) !important;
-    box-shadow: 0 0 0 3px rgba(44, 127, 209, 0.25) !important;
+    background-color: #2b3035; color: #e9ecef; border-color: #495057;
 }
 
-/* Tarjetas y Paquetes */
-body.modo-oscuro .tarjeta-viaje-premium { background: var(--bg-elev) !important; border-color: var(--border-soft) !important; }
-body.modo-oscuro .tarjeta-viaje-premium h5 { color: var(--azul-soft) !important; }
-body.modo-oscuro .paquete { background: var(--bg-elev); border-color: var(--border-soft); }
-body.modo-oscuro .paquete-info li { background: var(--bg-input); border-left-color: var(--azul-500); color: var(--text-soft); }
-
-/* Acompañantes y Resumen */
-body.modo-oscuro .resumen-compra, body.modo-oscuro .fila-acompanante { background: var(--bg-input); border-color: var(--border-soft); }
-body.modo-oscuro .resumen-titulo { color: var(--azul-soft); border-bottom-color: var(--border-soft); }
-body.modo-oscuro .resumen-item { border-bottom-color: var(--border-soft); color: var(--text-soft); }
-body.modo-oscuro .resumen-total { border-top-color: var(--border-soft); color: #7ee0a1; }
-
-/* Modales y Toasts */
-body.modo-oscuro .modal-content { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft); }
-body.modo-oscuro .modal-header, body.modo-oscuro .modal-footer { border-color: var(--border-soft); }
-body.modo-oscuro .modal-title { color: var(--azul-soft); }
-body.modo-oscuro .btn-close { filter: invert(1) brightness(1.4); }
-body.modo-oscuro .toast { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft); }
-body.modo-oscuro .toast-header { background: var(--bg-elev); color: var(--text-soft); border-bottom: 1px solid var(--border-soft); }
-
-/* Alerts */
-body.modo-oscuro .alert-info { background: #132a47; color: #a9cdf5; border-color: #1e5fa8; }
-body.modo-oscuro .alert-danger { background: #2a1519; color: #ff9ba8; border-color: #5a1e26; }
-body.modo-oscuro .alert-success { background: #0f2a18; color: #7ee0a1; border-color: #14a344; }
-
-/* Navbar y Botones */
-body.modo-oscuro .navbar.bg-primary { background: linear-gradient(135deg, #0d1b2a, #143e6b) !important; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); }
-body.modo-oscuro .btn-outline-primary { color: var(--azul-soft); border-color: var(--azul-500); }
-body.modo-oscuro .btn-outline-primary:hover { background: var(--azul-500); color: #fff; }
-
-/* Selector de fecha (Calendario) en modo oscuro */
-body.modo-oscuro input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-    cursor: pointer;
+/* HERO */
+.apt-hero {
+    background: linear-gradient(135deg, #0d6efd 0%, #6ea8fe 55%, #a5c8ff 100%);
+    padding: 3rem 0;
+}
+.apt-hero-logo { animation: logoFadeIn .8s ease; }
+@keyframes logoFadeIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Botón de tema (Animación) */
-.btn-modo-nav svg { transition: transform 0.4s ease; }
-body.modo-oscuro .btn-modo-nav svg { transform: rotate(180deg); }
+/* STEPPER */
+.apt-stepper {
+    display: flex; justify-content: space-between; gap: .5rem;
+    margin: 0 auto 2rem; max-width: 720px; padding: 0 1rem;
+}
+.apt-step { flex: 1; text-align: center; font-size: .85rem; color: var(--apt-muted); transition: color .3s ease; }
+.apt-step::before {
+    content: ""; display: block; width: 34px; height: 34px; margin: 0 auto .35rem;
+    border-radius: 50%; background: var(--apt-surface); border: 2px solid var(--apt-border);
+    color: var(--apt-muted); line-height: 30px; font-weight: 700; transition: all .3s ease;
+}
+.apt-step[data-step="1"]::before { content: "1"; }
+.apt-step[data-step="2"]::before { content: "2"; }
+.apt-step[data-step="3"]::before { content: "3"; }
+.apt-step[data-step="4"]::before { content: "4"; }
+.apt-step.activo { color: var(--apt-primary); font-weight: 600; }
+.apt-step.activo::before { background: var(--apt-primary); color: #fff; border-color: var(--apt-primary); box-shadow: 0 0 0 6px rgba(13,110,253,.15); }
+.apt-step.completado::before { content: "✓"; background: var(--apt-success); color: #fff; border-color: var(--apt-success); }
 
+/* TARJETAS DE DESTINO */
+.tarjeta-viaje-premium {
+    cursor: pointer; border: 2px solid transparent; border-radius: var(--apt-radius);
+    overflow: hidden; position: relative; background: var(--apt-surface);
+    box-shadow: var(--apt-shadow); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.tarjeta-viaje-premium:hover { transform: translateY(-6px); box-shadow: var(--apt-shadow-hover); }
+.tarjeta-viaje-premium img { transition: transform .4s ease; }
+.tarjeta-viaje-premium:hover img { transform: scale(1.08); }
+.tarjeta-viaje-premium.seleccionada { border-color: var(--apt-primary); box-shadow: 0 0 0 .25rem rgba(13,110,253,.25); }
+.tarjeta-viaje-premium.seleccionada::after {
+    content: "✓ Seleccionado"; position: absolute; top: 8px; right: 8px;
+    background: var(--apt-primary); color: #fff; font-size: .75rem; padding: 4px 10px; border-radius: 999px;
+    animation: popCheck .35s ease; font-weight: bold;
+}
+@keyframes popCheck {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ESTILOS DEL RESUMEN (Lado derecho del cotizador) */
+.resumen-sticky { position: sticky; top: 84px; }
+@media (max-width: 991.98px) {
+    .resumen-sticky { position: static; margin-bottom: 2rem;}
+}
+.resumen-movil-barra {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--apt-surface);
+    border-top: 1px solid var(--apt-border); padding: .65rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; z-index: 1030;
+    box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+}
+.resumen-movil-barra .total { font-weight: 700; color: var(--apt-primary); }
+
+.resumen-item { display: flex; justify-content: space-between; padding: .4rem 0; border-bottom: 1px dashed var(--apt-border); font-size: .92rem; }
+.resumen-item:last-child { border-bottom: none; }
+.resumen-titulo { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
+.resumen-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: 1rem; margin-top: 1rem; border-top: 2px solid var(--apt-primary); color: var(--apt-primary); }
+.resumen-total.destello { animation: destello .4s ease; }
+@keyframes destello { 0% { background: #fff3cd; } 100% { background: transparent; } }
+
+/* ACOMPAÑANTES */
+.fila-acompanante { display: grid; grid-template-columns: 1fr 80px auto; gap: .5rem; animation: slideIn .25s ease; }
+.fila-acompanante.saliendo { animation: slideOut .25s ease forwards; }
+.fila-acompanante .btn-eliminar { background: #f8d7da; border: 1px solid #f5c2c7; border-radius: var(--apt-radius); color: #dc3545; font-size: .8rem; padding: 0 .6rem; font-weight: bold; }
+.fila-acompanante .btn-eliminar:hover { background: #dc3545; color: #fff; }
+@keyframes slideIn  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(12px); } }
+
+/* FLECHA DE FLUJO */
+.flecha-flujo { display: block; text-align: center; font-size: 2rem; color: var(--apt-primary); animation: bounce 1.6s infinite; text-decoration: none; }
+@keyframes bounce { 0%,100% { transform: translateY(0);} 50% { transform: translateY(8px);} }
+
+/* ANIMACION SCROLL */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
 /* ============================================================
-   ESTILOS DE IMPRESIÓN (Guardar PDF)
+   NUEVAS MEJORAS DE DISEÑO (APT) - LIMPIO Y SIN AZUL
    ============================================================ */
-@media print {
-    body { background: white; color: black; }
-    nav, header, .bloque:not(#titulo-resumen), .modal, .toast-container, #btnCotizar, #btnLimpiar, #btnImprimir {
-        display: none !important;
-    }
-    #titulo-resumen { display: block !important; }
-    .caja { box-shadow: none; border: none; padding: 0; }
-    .resumen-compra { border: 2px solid #000; padding: 20px; page-break-inside: avoid; }
-    h2 { border-bottom: 2px solid #000; color: #000; }
+
+:root {
+    --apt-primary: #0d6efd;
+    --apt-success: #198754;
+    --apt-bg: #f4f7f6; /* Fondo gris claro para resaltar las tarjetas */
+    --apt-surface: #ffffff;
+    --apt-text: #212529;
+    --apt-muted: #6c757d;
+    --apt-border: #e9ecef;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.05);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.15);
+    --apt-radius: .75rem;
 }
 
-/* Responsividad */
-@media (max-width: 640px) { 
-    .fila-acompanante { grid-template-columns: 1fr; } 
+[data-theme="dark"] {
+    --apt-bg: #121212;
+    --apt-surface: #1e1e1e;
+    --apt-text: #e9ecef;
+    --apt-muted: #adb5bd;
+    --apt-border: #343a40;
+    --apt-shadow: 0 4px 14px rgba(0,0,0,.4);
+    --apt-shadow-hover: 0 12px 28px rgba(13,110,253,.35);
 }
+
+body {
+    background-color: var(--apt-bg);
+    color: var(--apt-text);
+    transition: background .3s ease, color .3s ease;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-bottom: 76px; /* espacio para la barra móvil */
+}
+
+/* Arreglo visual para el modo oscuro */
+body.modo-oscuro .card,
+body.modo-oscuro .table-responsive,
+body.modo-oscuro .bg-light {
+    background-color: var(--apt-surface) !important;
+    color: var(--apt-text) !important;
+}
+body.modo-oscuro .table-light { background-color: #2b3035 !important; color: #e9ecef !important; }
+body.modo-oscuro .form-control, body.modo-oscuro .form-select {
+    background-color: #2b3035; color: #e9ecef; border-color: #495057;
+}
+
+/* NUEVO HERO: Fondo blanco limpio, sin bloque azul */
+.apt-hero-clean {
+    background-color: var(--apt-surface);
+    border-bottom: 1px solid var(--apt-border);
+    padding: 4rem 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animación suave de entrada para el logo */
+.apt-logo-hero {
+    animation: logoFadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+@keyframes logoFadeIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* STEPPER */
+.apt-stepper {
+    display: flex; justify-content: space-between; gap: .5rem;
+    margin: 0 auto 2rem; max-width: 720px; padding: 0 1rem;
+}
+.apt-step { flex: 1; text-align: center; font-size: .85rem; color: var(--apt-muted); transition: color .3s ease; }
+.apt-step::before {
+    content: ""; display: block; width: 34px; height: 34px; margin: 0 auto .35rem;
+    border-radius: 50%; background: var(--apt-surface); border: 2px solid var(--apt-border);
+    color: var(--apt-muted); line-height: 30px; font-weight: 700; transition: all .3s ease;
+}
+.apt-step[data-step="1"]::before { content: "1"; }
+.apt-step[data-step="2"]::before { content: "2"; }
+.apt-step[data-step="3"]::before { content: "3"; }
+.apt-step[data-step="4"]::before { content: "4"; }
+.apt-step.activo { color: var(--apt-primary); font-weight: 600; }
+.apt-step.activo::before { background: var(--apt-primary); color: #fff; border-color: var(--apt-primary); box-shadow: 0 0 0 6px rgba(13,110,253,.15); }
+.apt-step.completado::before { content: "✓"; background: var(--apt-success); color: #fff; border-color: var(--apt-success); }
+
+/* TARJETAS DE DESTINO */
+.tarjeta-viaje-premium {
+    cursor: pointer; border: 2px solid transparent; border-radius: var(--apt-radius);
+    overflow: hidden; position: relative; background: var(--apt-surface);
+    box-shadow: var(--apt-shadow); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.tarjeta-viaje-premium:hover { transform: translateY(-6px); box-shadow: var(--apt-shadow-hover); }
+.tarjeta-viaje-premium img { transition: transform .4s ease; }
+.tarjeta-viaje-premium:hover img { transform: scale(1.08); }
+.tarjeta-viaje-premium.seleccionada { border-color: var(--apt-primary); box-shadow: 0 0 0 .25rem rgba(13,110,253,.25); }
+.tarjeta-viaje-premium.seleccionada::after {
+    content: "✓ Seleccionado"; position: absolute; top: 8px; right: 8px;
+    background: var(--apt-primary); color: #fff; font-size: .75rem; padding: 4px 10px; border-radius: 999px;
+    animation: popCheck .35s ease; font-weight: bold;
+}
+@keyframes popCheck {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ESTILOS DEL RESUMEN */
+.resumen-sticky { position: sticky; top: 84px; }
+@media (max-width: 991.98px) {
+    .resumen-sticky { position: static; margin-bottom: 2rem;}
+}
+.resumen-movil-barra {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--apt-surface);
+    border-top: 1px solid var(--apt-border); padding: .65rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; z-index: 1030;
+    box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+}
+.resumen-movil-barra .total { font-weight: 700; color: var(--apt-primary); }
+
+.resumen-item { display: flex; justify-content: space-between; padding: .4rem 0; border-bottom: 1px dashed var(--apt-border); font-size: .92rem; }
+.resumen-item:last-child { border-bottom: none; }
+.resumen-titulo { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
+.resumen-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: 1rem; margin-top: 1rem; border-top: 2px solid var(--apt-primary); color: var(--apt-primary); }
+.resumen-total.destello { animation: destello .4s ease; }
+@keyframes destello { 0% { background: #fff3cd; } 100% { background: transparent; } }
+
+/* ACOMPAÑANTES */
+.fila-acompanante { display: grid; grid-template-columns: 1fr 80px auto; gap: .5rem; animation: slideIn .25s ease; }
+.fila-acompanante.saliendo { animation: slideOut .25s ease forwards; }
+.fila-acompanante .btn-eliminar { background: #f8d7da; border: 1px solid #f5c2c7; border-radius: var(--apt-radius); color: #dc3545; font-size: .8rem; padding: 0 .6rem; font-weight: bold; }
+.fila-acompanante .btn-eliminar:hover { background: #dc3545; color: #fff; }
+@keyframes slideIn  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(12px); } }
+
+/* FLECHA DE FLUJO */
+.flecha-flujo { display: block; text-align: center; font-size: 2rem; color: var(--apt-primary); animation: bounce 1.6s infinite; text-decoration: none; }
+@keyframes bounce { 0%,100% { transform: translateY(0);} 50% { transform: translateY(8px);} }
+
+/* ANIMACION SCROLL (Para las secciones) */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
