@@ -20,25 +20,21 @@ import secrets
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
-from functools import wraps
 from zoneinfo import ZoneInfo
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("apt")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FRONTEND_DIR = os.path.join(BASE_DIR, "static")  # aquí va tu index.html
-
-app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="/static")
+app = Flask(__name__)
 app.json.ensure_ascii = False
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USAR_PG = DATABASE_URL.startswith(("postgres://", "postgresql://"))
-SQLITE_PATH = os.environ.get("SQLITE_PATH", os.path.join(BASE_DIR, "apt.db"))
+SQLITE_PATH = os.environ.get("SQLITE_PATH", "apt.db")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "").strip()
 ORIGENES = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
@@ -156,12 +152,38 @@ def init_db():
                 id {pk},
                 id_reserva INTEGER NOT NULL REFERENCES reservas(id) ON DELETE CASCADE,
                 nombre TEXT NOT NULL, edad INTEGER NOT NULL)""",
-        "CREATE INDEX IF NOT EXISTS idx_reservas_cliente ON reservas(id_cliente)",
-        "CREATE INDEX IF NOT EXISTS idx_clientes_correo ON clientes(correo)",
     ]
     with db() as conn:
         for s in sentencias:
             ejecutar(conn, s)
+
+        # Migración: agrega las columnas que falten en bases creadas con versiones anteriores
+        if USAR_PG:
+            ejecutar(conn, "ALTER TABLE clientes ADD COLUMN IF NOT EXISTS telefono TEXT")
+            ejecutar(conn, "ALTER TABLE reservas ADD COLUMN IF NOT EXISTS habitacion TEXT DEFAULT 'Sencilla'")
+            ejecutar(conn, "ALTER TABLE reservas ADD COLUMN IF NOT EXISTS cupon TEXT DEFAULT ''")
+            ejecutar(conn, "ALTER TABLE reservas ADD COLUMN IF NOT EXISTS extras TEXT DEFAULT '{}'")
+            ejecutar(conn, "ALTER TABLE reservas ADD COLUMN IF NOT EXISTS folio TEXT")
+        else:
+            def columnas(tabla):
+                return {f["name"] for f in consultar(conn, f"PRAGMA table_info({tabla})")}
+
+            if "telefono" not in columnas("clientes"):
+                ejecutar(conn, "ALTER TABLE clientes ADD COLUMN telefono TEXT")
+            cols = columnas("reservas")
+            if "habitacion" not in cols:
+                ejecutar(conn, "ALTER TABLE reservas ADD COLUMN habitacion TEXT DEFAULT 'Sencilla'")
+            if "cupon" not in cols:
+                ejecutar(conn, "ALTER TABLE reservas ADD COLUMN cupon TEXT DEFAULT ''")
+            if "extras" not in cols:
+                ejecutar(conn, "ALTER TABLE reservas ADD COLUMN extras TEXT DEFAULT '{}'")
+            if "folio" not in cols:
+                ejecutar(conn, "ALTER TABLE reservas ADD COLUMN folio TEXT")
+
+        # Los índices van DESPUÉS de la migración (así existe la columna folio)
+        ejecutar(conn, "CREATE UNIQUE INDEX IF NOT EXISTS idx_reservas_folio ON reservas(folio)")
+        ejecutar(conn, "CREATE INDEX IF NOT EXISTS idx_reservas_cliente ON reservas(id_cliente)")
+        ejecutar(conn, "CREATE INDEX IF NOT EXISTS idx_clientes_correo ON clientes(correo)")
 
 
 init_db()
@@ -180,6 +202,8 @@ def err(mensaje, codigo=400):
 
 
 def requiere_admin(f):
+    from functools import wraps
+
     @wraps(f)
     def envoltura(*a, **kw):
         if ADMIN_TOKEN:
@@ -239,15 +263,9 @@ def nuevo_folio(conn):
 
 # ------------------------------------------------------------------ rutas públicas
 @app.get("/")
-def inicio():
-    """Sirve tu página web (static/index.html)."""
-    return send_from_directory(FRONTEND_DIR, "index.html")
-
-
 @app.get("/api/salud")
 def salud():
-    return jsonify({"estatus": "exito", "servicio": "APT API",
-                    "bd": "postgres" if USAR_PG else "sqlite"})
+    return jsonify({"estatus": "exito", "servicio": "APT API", "bd": "postgres" if USAR_PG else "sqlite"})
 
 
 @app.post("/api/guardar_reserva_completa")
@@ -470,5 +488,4 @@ def eliminar_reserva(id_reserva):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
