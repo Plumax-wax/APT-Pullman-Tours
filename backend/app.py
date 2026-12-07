@@ -25,6 +25,38 @@ CORS(app, resources={
 
 init_db()
 
+
+def asegurar_columna_folio():
+    """Migración automática: agrega la columna `folio` a `reservas` si no existe,
+    rellena las reservas viejas y crea un índice único. Es seguro correrla muchas veces."""
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE reservas ADD COLUMN IF NOT EXISTS folio VARCHAR(30);")
+        conn.commit()
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE reservas
+                SET folio = 'APT-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(md5(random()::text || id::text), 1, 6))
+                WHERE folio IS NULL;
+            """)
+        conn.commit()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS reservas_folio_uidx ON reservas (folio);")
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            print("Aviso: no se pudo crear el índice único de folio:", e)
+    except Exception as e:
+        conn.rollback()
+        print("Aviso: no se pudo preparar la columna folio:", e)
+    finally:
+        conn.close()
+
+
+asegurar_columna_folio()
+
 # ---------------- CATÁLOGOS (fuente única de verdad) ----------------
 LETRA = r"A-Za-zÁÉÍÓÚáéíóúÑñÜü"
 RE_NOMBRE = re.compile(rf"^[{LETRA}]+(?: [{LETRA}]+)*$")
