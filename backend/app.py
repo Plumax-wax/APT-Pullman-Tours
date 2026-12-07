@@ -423,5 +423,11 @@ def validar_folio(folio):
         conn.close()
 
 
+@app.route("/api/version", methods=["GET"])
+def version():
+    """Diagnóstico: si esta ruta responde en Render, el código nuevo ya está desplegado."""
+    return jsonify({"version": "folio-v2", "validar_folio": True}), 200
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

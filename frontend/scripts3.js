@@ -575,7 +575,8 @@ function calcularCotizacion() {
             // El folio SOLO lo emite el servidor; sin él el boleto no se podría validar nunca
             const codigoBarrasData = data.datos.folio;
             if (!codigoBarrasData || !RE_FOLIO.test(codigoBarrasData)) {
-                mostrarToast("La reserva se guardó, pero el servidor no devolvió un folio válido. Actualiza el backend (app.py) en Render y vuelve a cotizar.", "error");
+                console.error("Respuesta del servidor sin folio válido:", data, "| API:", API_URL);
+                mostrarToast(`La reserva se guardó, pero el servidor no devolvió un folio válido (recibido: ${codigoBarrasData ?? "ninguno"}). Servidor consultado: ${API_URL}. Despliega el app.py nuevo ahí y vuelve a cotizar.`, "error");
                 return;
             }
 
